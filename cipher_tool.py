@@ -1,4 +1,5 @@
 import base64
+import getpass
 import hashlib
 import os
 from datetime import datetime
@@ -17,6 +18,14 @@ def derive_fernet_key(secret: str) -> bytes:
     """Tạo khóa Fernet 32-byte chuẩn base64 từ mật khẩu/khóa bất kỳ của người dùng."""
     digest = hashlib.sha256(secret.encode("utf-8")).digest()
     return base64.urlsafe_b64encode(digest)
+
+
+def prompt_secret(label: str = "Nhập khóa bí mật (key/passphrase): ") -> str:
+    """Nhập khóa bí mật an toàn (ẩn ký tự khi gõ trên terminal)."""
+    try:
+        return getpass.getpass(label).strip()
+    except Exception:
+        return input(label).strip()
 
 
 def write_log(action: str, mode: str, status: str, detail: str = "") -> None:
@@ -65,7 +74,7 @@ def decrypt_text(cipher_text: str, secret: str) -> str:
 
 def handle_text_encrypt() -> None:
     text = input("Nhập nội dung cần mã hóa: ").strip()
-    secret = input("Nhập khóa bí mật (key/passphrase): ").strip()
+    secret = prompt_secret()
     if not text or not secret:
         print("(!) Nội dung và khóa bí mật không được để trống.")
         return
@@ -79,7 +88,7 @@ def handle_text_encrypt() -> None:
 
 def handle_text_decrypt() -> None:
     cipher_text = input("Nhập chuỗi đã mã hóa: ").strip()
-    secret = input("Nhập khóa bí mật (key/passphrase): ").strip()
+    secret = prompt_secret()
     if not cipher_text or not secret:
         print("(!) Bản mã và khóa bí mật không được để trống.")
         return
@@ -97,7 +106,7 @@ def handle_text_decrypt() -> None:
 
 def handle_file_encrypt() -> None:
     src_path = input("Nhập đường dẫn file nguồn (.txt, .json, ...): ").strip().strip('"')
-    secret = input("Nhập khóa bí mật: ").strip()
+    secret = prompt_secret()
     if not os.path.isfile(src_path) or not secret:
         print("(!) File không tồn tại hoặc thiếu khóa bí mật.")
         return
@@ -116,7 +125,7 @@ def handle_file_encrypt() -> None:
 
 def handle_file_decrypt() -> None:
     enc_path = input("Nhập đường dẫn file đã mã hóa (.enc.txt): ").strip().strip('"')
-    secret = input("Nhập khóa bí mật: ").strip()
+    secret = prompt_secret()
     if not os.path.isfile(enc_path) or not secret:
         print("(!) File không tồn tại hoặc thiếu khóa bí mật.")
         return
