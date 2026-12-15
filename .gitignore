@@ -1,0 +1,14 @@
+# Nhật ký hoạt động và file kết quả test cục bộ
+cipher_activity.log.txt
+*.enc.txt
+*.dec.txt
+
+# Bộ nhớ đệm Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Môi trường ảo
+.venv/
+venv/
+env/
